@@ -1,0 +1,15 @@
+langchain
+langchain-openai
+langgraph
+langchain-classic
+langchain-community
+tavily
+deepagents
+crewai 
+crewai-tools
+httpx
+markdownify
+langchain_google_genai
+python-semrush
+google-analytics-data 
+matplotlib

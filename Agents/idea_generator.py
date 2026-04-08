@@ -38,4 +38,7 @@ def research_agent(research_result = agentrun):
     return "".join(ch['text'] for ch in title_result.content)
 
 def ideasgenerator(idea: Ideas):
-    result = structured_model.invoke()
+    system_prompt = """You are an expert content writer and content writing analyst with an entensive knowledge of figuring out what the text is about, and what is key point in it. Be creative and try to deepthink/ ultrathink before answering. The ideas you'll generate will be used for business planning later so be creative, to the point and pro-active."""
+    human_prompt = """Generate 3 ideas related to the topic generated from tool [research_agent]. The ideas you'll generate will be used for business planning later so be creative, to the point and pro-active."""
+    agent = create_agent(structured_model, tools=[research_agent], system_prompt=system_prompt, human_prompt=human_prompt)
+    return agent.invoke()

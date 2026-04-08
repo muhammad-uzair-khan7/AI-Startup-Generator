@@ -1,0 +1,284 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║           BUSINESS PLAN GENERATOR - ARCHITECTURE OVERVIEW                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                          USER ENTRY POINT                                    │
+│                                                                              │
+│                    generate_business_plan()                                  │
+│                         (Main Function)                                      │
+│                                                                              │
+└────────────────────────────────┬─────────────────────────────────────────────┘
+                                 │
+                ┌────────────────┴────────────────┐
+                │                                 │
+        ┌───────▼────────────┐          ┌────────▼────────────┐
+        │  AGENT 1           │          │  AGENT 2            │
+        │  Business Info     │          │  Market Analysis    │
+        │  Generator         │          │  Agent              │
+        │                    │          │                     │
+        │  Temperature: 0.8  │          │  Temperature: 0.1   │
+        │  Iterations: 10    │          │  Iterations: 8      │
+        └────────┬───────────┘          └─────────┬──────────┘
+                 │                               │
+        ┌────────┴────────────┐         ┌────────┴──────────┐
+        │                     │         │                   │
+   ┌────▼────┐  ┌────────┐  ┌──▼──┐   ┌──▼──┐             │
+   │ Tool 1  │  │ Tool 2 │  │Tool 3│   │Tool 1│             │
+   ├─────────┤  ├────────┤  ├──────┤   ├──────┤             │
+   │Fetch    │  │Check   │  │Fetch │   │Fetch │             │
+   │Ideas    │  │Trade   │  │Market│   │Market│             │
+   │from     │  │mark    │  │Anal  │   │Anal  │             │
+   │Gen      │  │        │  │      │   │      │             │
+   └────┬────┘  └───┬────┘  └──┬───┘   └──┬───┘             │
+        │           │           │          │                │
+   ┌────▼─────────────────────────┐        │                │
+   │  Business Information Agent   │        │                │
+   │  Processing & Logic           │        │                │
+   ├───────────────────────────────┤        │                │
+   │ • Retrieve business ideas     │        │                │
+   │ • Create business concepts    │        │                │
+   │ • Generate creative names     │        │                │
+   │ • Validate names (trademark)  │        │                │
+   │ • Suggest alternatives        │        │                │
+   │ • Output: BusinessInfo struct │        │                │
+   └────┬──────────────────────────┘        │                │
+        │                                   │                │
+   ┌────▼────────────────────────────────────▼──────────────┐│
+   │ Market Information Agent Processing & Logic            ││
+   │ ─────────────────────────────────────────────────────┼─┘
+   │ • Analyze market dynamics                            │
+   │ • Identify competition landscape                     │
+   │ • Assess market trends & opportunities               │
+   │ • Evaluate market saturation                         │
+   │ • Identify keywords & segments                       │
+   │ • Output: MarketInformation struct                   │
+   └────┬─────────────────────────────────────────────────┘
+        │
+   ┌────▼──────────────────────────────────────────────────┐
+   │           ORCHESTRATION LAYER                         │
+   ├───────────────────────────────────────────────────────┤
+   │ • Combine Agent 1 & Agent 2 outputs                   │
+   │ • Create BusinessPlanOutput structure                 │
+   │ • Format JSON response with status                    │
+   │ • Error handling & fallbacks                          │
+   └────┬─────────────────────────────────────────────────┘
+        │
+   ┌────▼──────────────────────────────────────────────────┐
+   │           RETURN TO USER                              │
+   ├───────────────────────────────────────────────────────┤
+   │ {                                                     │
+   │   "status": "success",                                │
+   │   "business_plan": {                                  │
+   │     "business_information": "...",                    │
+   │     "market_information": "...",                      │
+   │     "generated_at": "ISO timestamp"                   │
+   │   }                                                   │
+   │ }                                                     │
+   └───────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    DATA FLOW & PROCESSING PIPELINE                           ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+INPUT SOURCE: idea_generator.py
+     │
+     ▼
+Tool 1: fetch_idea_from_generator()
+     │
+     ├─► BusinessInformation Agent
+     │   └─► analyze_and_plan()
+     │       │
+     │       ├─► generate_business_name()
+     │       │   │
+     │       │   ▼
+     │       │   Tool 2: check_business_name_trademark()
+     │       │   │
+     │       │   ├─► Available? YES → Use name
+     │       │   │
+     │       │   └─► Taken? YES → Generate alternatives
+     │       │
+     │       ├─► create_business_concept()
+     │       ├─► estimate_budget()
+     │       ├─► define_audience()
+     │       ├─► model_revenue()
+     │       ├─► plan_timeline()
+     │       └─► identify_advantages()
+     │
+     ├─► Output: BusinessInformation
+     │   ├─ business_name ✓
+     │   ├─ business_details
+     │   ├─ budget
+     │   ├─ audience
+     │   ├─ revenue_model
+     │   ├─ startup_timeline
+     │   └─ competitive_advantage
+     │
+     ├─► MarketInformation Agent
+     │   └─► analyze_market()
+     │       │
+     │       ├─► identify_competitors()
+     │       ├─► assess_market_size()
+     │       ├─► analyze_trends()
+     │       ├─► extract_keywords()
+     │       ├─► evaluate_saturation()
+     │       ├─► segment_targets()
+     │       └─► assess_barriers()
+     │
+     └─► Output: MarketInformation
+         ├─ competitors
+         ├─ market_size
+         ├─ market_trends
+         ├─ keywords
+         ├─ market_saturation
+         ├─ target_segments
+         └─ barriers_to_entry
+
+     ▼
+Combine & Format
+     │
+     ▼
+BusinessPlanOutput
+     │
+     ├─ business_info (BusinessInformation)
+     ├─ market_info (MarketInformation)
+     └─ overall_assessment
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           COMPONENT SUMMARY                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─ CORE MODELS ─────────────────────────────────────────────────────────────┐
+│                                                                           │
+│  BusinessInformation (7 fields)                                           │
+│  ├─ business_name: str                                                    │
+│  ├─ business_details: str                                                 │
+│  ├─ budget: int                                                           │
+│  ├─ audience: str                                                         │
+│  ├─ revenue_model: str                                                    │
+│  ├─ startup_timeline: str                                                 │
+│  └─ competitive_advantage: str                                            │
+│                                                                           │
+│  MarketInformation (7 fields)                                             │
+│  ├─ competitors: list[str]                                                │
+│  ├─ market_size: str                                                      │
+│  ├─ market_trends: list[str]                                              │
+│  ├─ keywords: list[str]                                                   │
+│  ├─ market_saturation: str                                                │
+│  ├─ target_segments: list[str]                                            │
+│  └─ barriers_to_entry: str                                                │
+│                                                                           │
+│  BusinessPlanOutput (combines both)                                       │
+│  ├─ business_info: BusinessInformation                                    │
+│  ├─ market_info: MarketInformation                                        │
+│  └─ overall_assessment: str                                               │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ TOOLS ────────────────────────────────────────────────────────────────────┐
+│                                                                           │
+│  Tool 1: fetch_idea_from_generator()                                      │
+│  └─ Purpose: Import ideas from idea_generator module                      │
+│                                                                           │
+│  Tool 2: check_business_name_trademark(name: str)                         │
+│  └─ Purpose: Validate business name availability                         │
+│                                                                           │
+│  Tool 3: fetch_market_analysis(niche: str)                                │
+│  └─ Purpose: Retrieve market analysis context                            │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ AGENTS ────────────────────────────────────────────────────────────────────┐
+│                                                                           │
+│  Agent 1: Business Information Agent                                      │
+│  ├─ Model: Gemini 1.5 Flash                                               │
+│  ├─ Temperature: 0.8 (creative)                                           │
+│  ├─ Max Iterations: 10                                                    │
+│  ├─ Tools: 3 (idea fetch, trademark, market analysis)                     │
+│  └─ Output: BusinessInformation structure                                 │
+│                                                                           │
+│  Agent 2: Market Information Agent                                        │
+│  ├─ Model: Gemini 1.5 Flash                                               │
+│  ├─ Temperature: 0.1 (analytical)                                         │
+│  ├─ Max Iterations: 8                                                     │
+│  ├─ Tools: 1 (market analysis fetch)                                      │
+│  └─ Output: MarketInformation structure                                   │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ MAIN FUNCTIONS ────────────────────────────────────────────────────────────┐
+│                                                                           │
+│  generate_business_plan(idea_context: str = None)                         │
+│  ├─ Orchestrates both agents                                              │
+│  ├─ Returns: Dict[str, Any] with complete business plan                   │
+│  └─ Status: success/error with detailed information                       │
+│                                                                           │
+│  create_business_info_agent()                                             │
+│  ├─ Creates Agent 1                                                       │
+│  └─ Returns: AgentExecutor (can be used independently)                     │
+│                                                                           │
+│  create_market_info_agent()                                               │
+│  ├─ Creates Agent 2                                                       │
+│  └─ Returns: AgentExecutor (can be used independently)                     │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         QUICK REFERENCE TABLE                                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌───────────────────────┬──────────────────────────────────────────────────────┐
+│ Function/Class        │ Description                                          │
+├───────────────────────┼──────────────────────────────────────────────────────┤
+│ BusinessInformation   │ Pydantic model for business plan structure (7 fields)│
+│ MarketInformation     │ Pydantic model for market analysis (7 fields)        │
+│ BusinessPlanOutput    │ Complete plan combining both models                  │
+├───────────────────────┼──────────────────────────────────────────────────────┤
+│ fetch_idea_from...    │ Import ideas from idea_generator module              │
+│ check_business_name...│ Validate trademark availability (✓ or ⚠️)           │
+│ fetch_market_analysis │ Get market context for analysis                      │
+├───────────────────────┼──────────────────────────────────────────────────────┤
+│ create_business_...   │ Create Agent 1 for business planning                 │
+│ create_market_info... │ Create Agent 2 for market analysis                   │
+│ generate_business...  │ Orchestrate both agents for complete plan            │
+└───────────────────────┴──────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                      INTEGRATION ROADMAP                                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+PHASE 1: CURRENT STATE ✅
+  ✓ Business Plan Generator module complete
+  ✓ 2 agents implemented and tested
+  ✓ 3 tools created and integrated
+  ✓ Trademark checking functional
+  ✓ Idea generator integration ready
+  ✓ Documentation complete
+
+PHASE 2: READY TO INTEGRATE
+  ⏱ Connect to orchestration.py
+  ⏱ Add to workflow pipeline
+  ⏱ Integrate with main.py
+
+PHASE 3: ENHANCEMENTS
+  ⏱ Real trademark API integration (USPTO)
+  ⏱ Connect market_analysis_agent.py
+  ⏱ Database persistence
+  ⏱ Industry templates
+  ⏱ Financial modeling
+  ⏱ Risk assessment
+
+PHASE 4: SCALING
+  ⏱ Multi-plan batch processing
+  ⏱ Export functionality (PDF/Word)
+  ⏱ Web API endpoints
+  ⏱ Real-time feedback loop
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                            END OF DIAGRAM
+═══════════════════════════════════════════════════════════════════════════════
